@@ -23,6 +23,9 @@ test("rejects malformed records", () => {
 test("allows an empty image for non-motorcycle listings", () => {
   assert.equal(isValidStoredListing({ ...valid, category: "Parts", image: "" }), true);
 });
+test("requires a photo for motorcycle listings", () => {
+  assert.equal(isValidStoredListing({ ...valid, image: "" }), false);
+});
 test("rejects deceptive Blob hostnames", () => {
   assert.equal(isValidStoredListing({ ...valid, image: "https://public.blob.vercel-storage.com.evil.test/a.jpg" }), false);
 });
