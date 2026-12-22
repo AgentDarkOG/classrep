@@ -75,6 +75,45 @@ function jsonResponse(value, status = 200, head = false) {
   });
 }
 
+// Leave room for the existing 2 MB image limit after base64 encoding and JSON overhead.
+const maximumRequestBytes = 4 * 1024 * 1024;
+
+async function readLimitedJson(request) {
+  const declaredLength = Number(request.headers.get("content-length") || 0);
+  if (declaredLength > maximumRequestBytes) return { error: "The listing request is too large.", status: 413 };
+  if (!request.body) return { error: "The listing details were not valid JSON.", status: 400 };
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maximumRequestBytes) {
+        await reader.cancel();
+        return { error: "The listing request is too large.", status: 413 };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { value: JSON.parse(new TextDecoder().decode(bytes)) };
+  } catch {
+    return { error: "The listing details were not valid JSON.", status: 400 };
+  }
+}
+
 function ownerIsVerified(request) {
   const username = process.env.OWNER_USERNAME ?? "";
   const password = process.env.OWNER_PASSWORD ?? "";
@@ -127,13 +166,9 @@ export default {
       try {
         if (request.method === "GET") return jsonResponse(await readCatalogue());
         if (request.method === "POST") {
-          let input;
-          try {
-            input = await request.json();
-          } catch {
-            return jsonResponse({ error: "The listing details were not valid JSON." }, 400);
-          }
-          return jsonResponse({ item: await createListing(input) }, 201);
+          const parsed = await readLimitedJson(request);
+          if (parsed.error) return jsonResponse({ error: parsed.error }, parsed.status);
+          return jsonResponse({ item: await createListing(parsed.value) }, 201);
         }
         const removed = await removeListing(url.searchParams.get("id"));
         if (!removed) return jsonResponse({ error: "That listing was not found." }, 404);
