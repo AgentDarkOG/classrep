@@ -75,7 +75,8 @@ function jsonResponse(value, status = 200, head = false) {
   });
 }
 
-const maximumRequestBytes = 64 * 1024;
+// Leave room for the existing 2 MB image limit after base64 encoding and JSON overhead.
+const maximumRequestBytes = 4 * 1024 * 1024;
 
 async function readLimitedJson(request) {
   const declaredLength = Number(request.headers.get("content-length") || 0);
