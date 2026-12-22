@@ -1,37 +1,20 @@
-# Phyton Saga
+# AGENT DARK — Development Repository
 
-A bright arcade Snake game made with Python and Pygame.
+A collection of software projects, programming coursework, and machine-learning experiments.
 
-## Run on another Windows device
+## Repository layout
 
-1. Install Python 3.10 or newer from https://www.python.org/downloads/.
-2. Download and extract the `Phyton-Saga-portable.zip` file.
-3. Double-click `launch_game.bat`.
-4. The launcher installs `pygame-ce` and starts the game.
+- `Projects/Python/Phyton-Saga/` — Python/Pygame game, launcher, save data, assets, and its original run instructions.
+- `Coursework/Python/` — Python exercises, assignments, and class projects.
+- `Machine-Learning/` — notebooks, datasets, model files, and analysis outputs.
+- Root — Kasuwa Moto Marketplace web application and its deployment configuration.
 
-Internet access is required the first time so Python can install the dependency. After that, the game can run offline.
+## Main project: Kasuwa Moto Marketplace
 
-## Save data
+The marketplace source and deployment files remain at the repository root because the current Vercel configuration is built around that location. Its setup notes are in `VERCEL_SETUP.md` and `MARKETPLACE_TRANSFER_README.md`.
 
-`player_data.json` stores coins, cosmetics, progression, and settings. `high_scores.json` stores the top scores. Keep these files beside `first_class.py`.
+## Notes
 
-## Development run
+This repository documents ongoing learning and development. Some files are experiments or coursework rather than finished products. Existing project files have been retained during organisation.
 
-```text
-python -m pip install -r requirements.txt
-python first_class.py
-```
-
-The `assets` folder must remain beside the game file because it contains the local icons.
-
-## Controls
-
-- `WASD` or arrow keys: steer the snake
-- `Touch Swipe`: swipe in the direction you want to move
-- `Follow Mouse`: move the cursor toward the direction you want to travel
-
-Choose the control mode from the in-game Settings screen. The selected mode is saved for the next launch.
-
-## Copyright
-
-© 2026 Phyton Saga. All rights reserved.
+**AGENT DARK — Engineering beyond the ordinary.**
